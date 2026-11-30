@@ -71,6 +71,10 @@ This section provides an overview of the election results, which includes the st
 
 ```{r state_parties, echo=FALSE,message=FALSE}
 
+## TODO:
+## Make zeros blank
+## Change order of columns
+
 break_cols <- c("Bromley", "Greenwich", "Harrow", "Kingston upon T.", "Newham", "Tower Hamlets", "Inner London")
 elected <- elected |>
   mutate(Total = LAB + CON + LD + GRE + RUK + ASP + REA + IND)
@@ -90,56 +94,65 @@ outer <- elected |> filter(!LAD22NM %in% inner_boros)
 inner_summary <- inner |>
   summarise(
     LAD22NM = "Inner London",
-    LAB = sum(LAB),
-    CON = sum(CON),
-    LD = sum(LD),
-    GRE = sum(GRE),
-    RUK = sum(RUK),
-    ASP = sum(ASP),
-    REA = sum(REA),
-    IND = sum(IND),
-    Total = sum(Total)
+    CON = sum(CON, na.rm = TRUE),
+    LAB = sum(LAB, na.rm = TRUE),
+    LD = sum(LD, na.rm = TRUE),
+    GRE = sum(GRE, na.rm = TRUE),
+    RUK = sum(RUK, na.rm = TRUE),
+    ASP = sum(ASP, na.rm = TRUE),
+    REA = sum(REA, na.rm = TRUE),
+    IND = sum(IND, na.rm = TRUE),
+    Total = sum(Total, na.rm = TRUE)
   )
 
 outer_summary <- outer |>
   summarise(
     LAD22NM = "Outer London",
-    LAB = sum(LAB),
-    CON = sum(CON),
-    LD = sum(LD),
-    GRE = sum(GRE),
-    RUK = sum(RUK),
-    ASP = sum(ASP),
-    REA = sum(REA),
-    IND = sum(IND),
-    Total = sum(Total)
+    CON = sum(CON, na.rm = TRUE),
+    LAB = sum(LAB, na.rm = TRUE),
+    LD = sum(LD, na.rm = TRUE),
+    GRE = sum(GRE, na.rm = TRUE),
+    RUK = sum(RUK, na.rm = TRUE),
+    ASP = sum(ASP, na.rm = TRUE),
+    REA = sum(REA, na.rm = TRUE),
+    IND = sum(IND, na.rm = TRUE),
+    Total = sum(Total, na.rm = TRUE)
   )
 
 summary <- elected |>
   summarise(
-    Borough = "Total",
-    LAB = sum(LAB),
-    CON = sum(CON),
-    LD = sum(LD),
-    GRE = sum(GRE),
-    RUK = sum(RUK),
-    ASP = sum(ASP),
-    REA = sum(REA),
-    IND = sum(IND),
-    Total = sum(Total)
+    Borough = "London",
+    CON = sum(CON, na.rm = TRUE),
+    LAB = sum(LAB, na.rm = TRUE),
+    LD = sum(LD, na.rm = TRUE),
+    GRE = sum(GRE, na.rm = TRUE),
+    RUK = sum(RUK, na.rm = TRUE),
+    ASP = sum(ASP, na.rm = TRUE),
+    REA = sum(REA, na.rm = TRUE),
+    IND = sum(IND, na.rm = TRUE),
+    Total = sum(Total, na.rm = TRUE)
   )
 
 elected <- bind_rows(elected, inner_summary, outer_summary)
 
+for(e in names(elected)) {
+  x <- elected[[e]]
+  x[which(x == 0)] <- NA
+  elected[[e]] <- x
+}
 
-ft <- flextable(elected |>  select(Borough = LAD22NM, LAB:Total))
+
+ft <- flextable(elected |>  select(Borough = LAD22NM, CON:Total))
+
 
 
 ft <- ft |>
   font( fontname = "Arial", part = "header" ) |>
   font( fontname = "Arial", part = "body" ) |>
+  font( fontname = "Arial", part = "footer" ) |>
   fontsize( size = 9, part = "header" ) |> 
   fontsize( size = 9, part = "body" ) |> 
+  fontsize( size = 9, part = "footer" ) |> 
   padding(
     padding.top = 0,
     padding.bottom = 0,
@@ -203,6 +216,11 @@ sft <- sft |>
 
 sft
 
+## priorities
+# - Social cohesion
+# - Age Friendly
+# - UFSM
+# - Survey of Londoners
 
 ```
 
@@ -217,7 +235,8 @@ knitr::include_graphics("images/elected candidates result_portrait.png")
 \newpage
 
 ## Elected Candidates by Ward, 2022
-```{r el_cand_map_prev, fig.width=6.59, fig.height=8.89, echo=FALSE}
+
+```{r el_cand_map_prev, fig.width=6.49, echo=FALSE}
 knitr::include_graphics("images/elected candidates result_prev.png")
 ```
 
@@ -353,6 +372,8 @@ svft
 #### Number of candidates and votes by borough
 
 ```{r nm_cands_vts, echo=FALSE,message=FALSE}
+## TODO: 
+## Inner London, Outer London, London Total (just sums?)
 break_cols <- c("Bromley", "Greenwich", "Harrow", "Kingston upon T.", "Newham", "Tower Hamlets", "Inner London")
 nm_cands_vts$Borough[which(nm_cands_vts$Borough == "Barking and Dagenham")] <- "Barking & D."
 nm_cands_vts$Borough[which(nm_cands_vts$Borough == "Hammersmith and Fulham")] <- "Hammersmith & F."
@@ -407,6 +428,8 @@ ncvft
 #### Share of votes by borough
 
 ```{r shr_borough, echo=FALSE,message=FALSE}
+## TODO: 
+## London Total - rates this time. 
 break_cols <- c("Bromley", "Greenwich", "Harrow", "Kingston upon T.", "Newham", "Tower Hamlets", "Inner London")
 stand_prc$LAD22NM[which(stand_prc$LAD22NM == "Barking and Dagenham")] <- "Barking & D."
 stand_prc$LAD22NM[which(stand_prc$LAD22NM == "Hammersmith and Fulham")] <- "Hammersmith & F."

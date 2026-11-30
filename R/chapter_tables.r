@@ -33,7 +33,7 @@ create_table_1 <- function() {
   elected <- elected |> 
     summarise(.by = c(LAD22NM, party_code), el = n()) |> 
     pivot_wider(names_from = "party_code", values_from = el, values_fill = 0) |> 
-    select(LAD22NM, LAB, CON, LD, GRE, RUK, ASP, REA, IND) 
+    select(LAD22NM, CON, LAB, LD, GRE, RUK, ASP, REA, IND) 
   
   save(elected, file = "data/elected_table.RData")
 }
@@ -354,18 +354,76 @@ number_candidates_votes_table <- function() {
     "SELECT * FROM candidates_all"
   )
   dbDisconnect(con)
+  candidates_all$inner <- candidates_all$LAD22CD %in% inner_boros$LAD22CD
   
   candidates_all$party_code[which(!candidates_all$party_code %in% c("LAB", "CON", "LD"))] <- "OTH"
   
   votes <- candidates_all |> 
-    summarise(.by = c(party_code, LAD22NM), votes = sum(votes)) |> 
+    summarise(.by = c(party_code, LAD22NM, inner), votes = sum(votes)) |> 
     pivot_wider(names_from = party_code, values_from = votes, names_prefix = "v_") |> 
     arrange(LAD22NM)
   
+  i_v <- votes |> 
+    filter(inner == TRUE) |> 
+    summarise(
+      v_CON = sum(v_CON, na.rm = TRUE),
+      v_LAB = sum(v_LAB, na.rm = TRUE),
+      v_LD = sum(v_LD, na.rm = TRUE),
+      v_OTH = sum(v_OTH, na.rm = TRUE) ) |> 
+    mutate(LAD22NM = "Inner London", inner = TRUE)
+  
+  o_v <- votes |> 
+    filter(inner == FALSE) |> 
+    summarise(
+      v_CON = sum(v_CON, na.rm = TRUE),
+      v_LAB = sum(v_LAB, na.rm = TRUE),
+      v_LD = sum(v_LD, na.rm = TRUE),
+      v_OTH = sum(v_OTH, na.rm = TRUE) ) |> 
+    mutate(LAD22NM = "Outer London", inner = TRUE)
+    
+  ttl <- votes |> 
+    summarise(
+      v_CON = sum(v_CON, na.rm = TRUE),
+      v_LAB = sum(v_LAB, na.rm = TRUE),
+      v_LD = sum(v_LD, na.rm = TRUE),
+      v_OTH = sum(v_OTH, na.rm = TRUE) ) |> 
+    mutate(LAD22NM = "London", inner = NA)
+  
+  votes <- bind_rows(votes, i_v, o_v, ttl) |> select(-inner)
+  
+  
   num_cands <- candidates_all |> 
-    summarise(.by = c(party_code, LAD22NM), candidates = n()) |> 
+    summarise(.by = c(party_code, LAD22NM, inner), candidates = n()) |> 
     pivot_wider(names_from = party_code, values_from = candidates, names_prefix = "n_") |> 
     arrange(LAD22NM)
+  
+  i_c <- num_cands |> 
+    filter(inner == TRUE) |> 
+    summarise(
+      n_CON = sum(n_CON, na.rm = TRUE),
+      n_LAB = sum(n_LAB, na.rm = TRUE),
+      n_LD = sum(n_LD, na.rm = TRUE),
+      n_OTH = sum(n_OTH, na.rm = TRUE) ) |> 
+    mutate(LAD22NM = "Inner London", inner = TRUE)
+  
+  o_c <- num_cands |> 
+    filter(inner == FALSE) |> 
+    summarise(
+      n_CON = sum(n_CON, na.rm = TRUE),
+      n_LAB = sum(n_LAB, na.rm = TRUE),
+      n_LD = sum(n_LD, na.rm = TRUE),
+      n_OTH = sum(n_OTH, na.rm = TRUE) ) |> 
+    mutate(LAD22NM = "Outer London", inner = TRUE)
+  
+  ttlc <- num_cands |> 
+    summarise(
+      n_CON = sum(n_CON, na.rm = TRUE),
+      n_LAB = sum(n_LAB, na.rm = TRUE),
+      n_LD = sum(n_LD, na.rm = TRUE),
+      n_OTH = sum(n_OTH, na.rm = TRUE) ) |> 
+    mutate(LAD22NM = "London", inner = NA)
+  
+  num_cands <- bind_rows(num_cands, i_c, o_c, ttlc) |> select(-inner)
   
   nm_cands_vts <- left_join(votes, num_cands) |> 
     mutate(total_cands = n_CON + n_LAB + n_LD + n_OTH,
@@ -442,13 +500,17 @@ share_votes_table <- function(n_votes) {
   
   stand_prc <- stand |> 
     left_join(prcs, by = "LAD22NM") |> 
-    left_join(turnout, by = "LAD22NM")
+    left_join(turnout, by = "LAD22NM") |> 
+    arrange(LAD22NM) |> 
+    select(LAD22NM, 
+           v_CON, v_LAB, v_LD, v_GRE, v_RUK, v_OTH,
+           p_CON, p_LAB, p_LD, p_GRE, p_RUK, p_OTH,
+           Turnout
+           )
   
     
   
   save(stand_prc, file = "data/stand_prc.RData")
-  
-
 }
 
 parties_table <- function() {

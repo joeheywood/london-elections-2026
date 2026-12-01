@@ -470,11 +470,37 @@ share_votes_table <- function(n_votes) {
     select(LAD22NM, party_code, v) |> 
     pivot_wider(names_from = party_code, values_from = v, names_prefix = "v_")
   
+  stand_tots <- data.frame(
+    LAD22NM = "London",
+    v_LAB = sum(stand$v_LAB),
+    v_CON = sum(stand$v_CON),
+    v_LD = sum(stand$v_LD),
+    v_RUK = sum(stand$v_RUK),
+    v_GRE = sum(stand$v_GRE),
+    v_OTH = sum(stand$v_OTH)
+  )
+  
+  ttl_stnd <- sum(sv$v)
+  
+  stand <- bind_rows(stand, stand_tots)
+  
   prcs <- sv |> 
     select(LAD22NM, party_code, p) |> 
     mutate(p = round(p*100, 1)) |> 
     pivot_wider(names_from = party_code, values_from = p, names_prefix = "p_")
   
+  
+  prcs_ttl <- data.frame(
+    LAD22NM = "London",
+    p_LAB = stand_tots$v_LAB / ttl_stnd,
+    p_CON = stand_tots$v_CON / ttl_stnd,
+    p_RUK = stand_tots$v_RUK / ttl_stnd,
+    p_GRE = stand_tots$v_GRE / ttl_stnd,
+    p_LD = stand_tots$v_LD / ttl_stnd,
+    p_OTH = stand_tots$v_OTH / ttl_stnd
+  )
+  
+  prcs <- bind_rows(prcs, prcs_ttl)
   
   con <- dbConnect(SQLite(), "data/elections_2026.sqlite")
   

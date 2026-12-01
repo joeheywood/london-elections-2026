@@ -236,7 +236,7 @@ knitr::include_graphics("images/elected candidates result_portrait.png")
 
 ## Elected Candidates by Ward, 2022
 
-```{r el_cand_map_prev, fig.width=6.49, echo=FALSE}
+```{r el_cand_map_prev, fig.width=6.29, height = 6.89, echo=FALSE}
 knitr::include_graphics("images/elected candidates result_prev.png")
 ```
 
@@ -529,7 +529,7 @@ ptft |>
 
 ## Turnout
 
-The turnout of voters across the 32 boroughs as a whole was `r tnt_figure` 35.5 per cent, lower than that seen in 2022 (35.5 per cent).
+The turnout of voters across the 32 boroughs as a whole was `r tnt_figure` per cent, lower than that seen in 2022 (35.5 per cent).
 
 Highest borough turnout: `r boros$LAD22NM[1]`, `r round(boros$tnt[1]*100, 1)`%
 Lowest borough turnout: `r boros$LAD22NM[2]`, `r round(boros$tnt[2]*100, 1)`%
